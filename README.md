@@ -27,10 +27,10 @@ best place to get usage documentation, such as installation instructions and exa
 
 Some of those instructions are repeated here for convenience.
 
-The fastest way to install `eugene` is with [mise](https://mise.jdx.dev/) using the `ubi` backend:
+The fastest way to install `eugene` is with [mise](https://mise.jdx.dev/) using the `github` backend:
 
 ```shell
-mise use ubi:kaaveland/eugene@latest
+mise use github:kaaveland/eugene@latest
 ```
 
 You can install `eugene` with the rust cargo and the rust toolchain. In addition to rust, you need:

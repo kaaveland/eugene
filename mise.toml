@@ -1,6 +1,6 @@
 [tools]
 "cargo:mdbook" = "0.4.45"
-"ubi:kaaveland/thumper" = "latest"
+"github:kaaveland/thumper" = "0.2.2"
 
 [tasks.doc-build]
 description = "Build eugene docs"

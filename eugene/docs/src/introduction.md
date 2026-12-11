@@ -95,10 +95,10 @@ which can pick up more issues, some of which `eugene lint` can't detect.
 
 ## Installing eugene
 
-You can use [mise](https://mise.jdx.dev/) with the `ubi` backend to install `eugene`:
+You can use [mise](https://mise.jdx.dev/) with the `github` backend to install `eugene`:
 
 ```shell
-mise use ubi:kaaveland/eugene@latest
+mise use github:kaaveland/eugene@latest
 ```
 
 You can also install `eugene` using cargo, but this requires you to have rust

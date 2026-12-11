@@ -57,9 +57,12 @@ jobs:
             runs-on: ubuntu-latest
             cargo: cross
             suffix: ""
+          # Native ARM runner: cross's aarch64-musl image ships GCC 9, which lacks
+          # arm_sve.h needed by libpg_query >= 18 (USE_SVE_POPCNT_WITH_RUNTIME_CHECK).
           - toolchain: aarch64-unknown-linux-musl
-            runs-on: ubuntu-latest
-            cargo: cross
+            runs-on: ubuntu-24.04-arm
+            cargo: cargo
+            musl-native: true
             suffix: ""
           - toolchain: x86_64-apple-darwin
             runs-on: macos-latest
@@ -85,6 +88,12 @@ jobs:
       - name: Install cross
         if: ${{ matrix.target.cargo == 'cross' }}
         run: cargo binstall -y --force cross
+      - name: Install musl toolchain
+        if: ${{ matrix.target.musl-native }}
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y musl-tools clang libclang-dev
+          echo "CC_aarch64_unknown_linux_musl=musl-gcc" >> "$GITHUB_ENV"
       - name: build release
         run: ${{ matrix.target.cargo }} build --release --target "${{ matrix.target.toolchain }}"
       - name: rename release

@@ -153,7 +153,7 @@ impl WithClient for TempServer {
 
 impl Drop for TempServer {
     fn drop(&mut self) {
-        debug!("Dropping TempServer at {:?}", &self.dbpath);
+        debug!("Dropping TempServer at {:?}", self.dbpath);
         let path_name = self.dbpath.as_ref().map(|d| d.path());
 
         // This matches unless drop has already run

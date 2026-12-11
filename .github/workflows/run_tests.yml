@@ -25,6 +25,7 @@ jobs:
           - "16"
           - "17"
           - "18"
+          - "19"
     env:
       PGPASS: postgres
     services:
@@ -65,7 +66,7 @@ jobs:
       - name: Init testdb
         run: psql --host localhost --port 5432 -U postgres < db-initscripts/init-testdb.sql
       - name: Put postgres binaries on PATH for tests
-        run: echo "/usr/lib/postgresql/16/bin" >> $GITHUB_PATH
+        run: ls -d /usr/lib/postgresql/*/bin | sort -V | tail -n 1 >> $GITHUB_PATH
       - name: Run tests
         env:
           TZ: UTC
@@ -96,8 +97,8 @@ jobs:
             ${{ runner.os }}-cargo-build-
       - name: Install psql and postgres
         run: |
-          brew install postgresql
-          brew link --force postgresql@18
+          brew install postgresql@19
+          brew link --force postgresql@19
       - name: Init postgres db
         env:
           TZ: UTC

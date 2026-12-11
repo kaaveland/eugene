@@ -260,11 +260,12 @@ fn parse_alter_table_action(child: &AlterTableCmd) -> crate::Result<AlterTableAc
             for c in constraints {
                 if let Some(NodeEnum::Constraint(cons)) = &c.node {
                     let constraint_type = ConstrType::try_from(cons.contype)
-                        .map_err(|_| AstError::UnrecognizedConstraintType(cons.contype));
-                    let valid = cons.initially_valid;
+                        .map_err(|_| AstError::UnrecognizedConstraintType(cons.contype))?;
+                    let valid =
+                        cons.initially_valid && constraint_type != ConstrType::ConstrNotnull;
                     constraint_defs.push(Constraint {
                         valid,
-                        contype: constraint_type?,
+                        contype: constraint_type,
                     });
                 }
             }
@@ -420,7 +421,10 @@ mod tests {
 
     fn parse_s(s: &str) -> StatementSummary {
         super::describe(
-            &pg_query::parse(s).unwrap().protobuf.stmts[0]
+            &pg_query::parse(s, pg_query::ParserOptions::DEFAULT)
+                .unwrap()
+                .protobuf
+                .stmts[0]
                 .stmt
                 .as_ref()
                 .unwrap()

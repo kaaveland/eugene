@@ -269,7 +269,7 @@ impl TryFrom<&str> for TraceFormat {
             _ => Err(anyhow!(
                 "Invalid trace format: {}, possible choices: {:?}",
                 value,
-                &["json", "plain", "markdown"]
+                ["json", "plain", "markdown"]
             )),
         }
     }

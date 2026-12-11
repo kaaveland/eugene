@@ -124,7 +124,7 @@ pub fn lint<S: AsRef<str>>(
     for (line, stmt) in statements {
         let skip_stmt = skip.iter().any(|r| r.is_match(stmt));
         let action = crate::comments::find_comment_action(sql.as_ref())?;
-        let tree = pg_query::parse(stmt)?;
+        let tree = pg_query::parse(stmt, pg_query::ParserOptions::DEFAULT)?;
         for raw in tree.protobuf.stmts.iter() {
             if let Some(node) = &raw.stmt {
                 if let Some(node_ref) = &node.node {

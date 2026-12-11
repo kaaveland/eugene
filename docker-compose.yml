@@ -1,6 +1,6 @@
 services:
   postgres:
-    image: postgres:18
+    image: postgres:19
     restart: unless-stopped
     command: postgres -c shared_preload_libraries=pg_stat_statements,auto_explain
     ports:

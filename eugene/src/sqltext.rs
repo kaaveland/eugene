@@ -58,8 +58,15 @@ fn line_no_of_start(statement: &str) -> crate::Result<usize> {
 
 /// Split into statements along with the line number where each statement starts, skipping leading blanks and comments
 pub fn sql_statements_with_line_no(sql: &str) -> crate::Result<Vec<(usize, &str)>> {
+    let mut prev_end = 0;
     let numbered_statements: crate::Result<Vec<_>> = pg_query::split_with_parser(sql)?
         .into_iter()
+        .map(|s| {
+            let end = s.as_ptr() as usize - sql.as_ptr() as usize + s.len();
+            let full = &sql[prev_end..end];
+            prev_end = end;
+            full.strip_prefix(';').unwrap_or(full)
+        })
         .map(|s| Ok((line_no_of_start(s)?, s)))
         .collect();
     let mut numbered_statements = numbered_statements?;

@@ -119,7 +119,6 @@ fn adding_valid_constraint(stmt: LintContext) -> Option<String> {
             match new_constraint {
                 Some(AlterTableAction::AddConstraint {
                     name,
-                    constraint_type: _,
                     ..
                 }) => {
                     let name = if name.is_empty() {
@@ -163,7 +162,6 @@ fn adding_exclusion_constraint(stmt: LintContext) -> Option<String> {
             match new_constraint {
                 Some(AlterTableAction::AddConstraint {
                          name,
-                         constraint_type: _,
                          ..
                      }) => {
                     Some(format!("Statement takes `AccessExclusiveLock` on `{schema}.{table}`, blocking reads and writes until constraint `{name}` is validated and has created index"))

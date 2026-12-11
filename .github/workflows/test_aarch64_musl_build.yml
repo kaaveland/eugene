@@ -1,0 +1,51 @@
+name: Test aarch64-musl release build
+
+# Temporary: verifies the native ARM release build from upload_release_to_gh.yml
+# without creating a release. Remove before merging.
+on:
+  push:
+    branches:
+      - ci/aarch64-native-build
+
+jobs:
+  build_aarch64_musl:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-unknown-linux-musl
+      # Same as the release workflow
+      - name: Install musl toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y musl-tools clang libclang-dev
+          echo "CC_aarch64_unknown_linux_musl=musl-gcc" >> "$GITHUB_ENV"
+      - name: build release
+        run: cargo build --release --target aarch64-unknown-linux-musl
+      - name: Check binary is static aarch64
+        run: |
+          bin=target/aarch64-unknown-linux-musl/release/eugene
+          file "$bin"
+          file "$bin" | grep -q "ARM aarch64"
+          file "$bin" | grep -Eq "statically linked|static-pie linked"
+      - name: Smoke test lint
+        run: |
+          bin=target/aarch64-unknown-linux-musl/release/eugene
+          "$bin" --version
+          "$bin" lint eugene/examples/E1/good.sql
+          # bad.sql should be flagged, so lint must exit non-zero
+          if "$bin" lint eugene/examples/E1/bad.sql; then
+            echo "expected lint to fail on bad.sql"; exit 1
+          fi
+      - name: Smoke test trace in arm64 docker image
+        run: |
+          cp target/aarch64-unknown-linux-musl/release/eugene eugene-arm64
+          docker build --platform linux/arm64 --build-arg TARGETARCH=arm64 -t eugene-test .
+          docker run --rm -v "$PWD/eugene/examples:/examples:ro" eugene-test \
+            trace /examples/E1/good.sql
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eugene-aarch64-unknown-linux-musl
+          path: target/aarch64-unknown-linux-musl/release/eugene

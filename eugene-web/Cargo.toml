@@ -30,3 +30,4 @@ path = "../eugene"
 
 [dev-dependencies]
 pretty_assertions = "1.4.1"
+tower = { version = "0.5.2", features = ["util"] }
